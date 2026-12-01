@@ -1,0 +1,171 @@
+<title>Ruflo 설치 보고서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical status write-up for the person, in Korean
+   IDEA a journal-style install log: what ran, what came out, what to watch
+   PICTURE the run sequence as one route of stations, plus a 37-cell tally of doctor checks
+   COLOUR white, ink #14110f, ultramarine #1d2bd8, amber for warnings, red for failure; night #0d0e18
+   TYPE Noto Serif KR 700 display + Noto Sans KR text
+   LAYOUT laptop: title and verdict across the top, route full width, tally + versions side by side; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d5a66,#a3a1b3);--rule:light-dark(#e2e1ea,#262838);--blue:light-dark(#1d2bd8,#8f98ff);--warn:light-dark(#b86a00,#f0b34a);--bad:light-dark(#c4302b,#ff7a72);--soft:light-dark(#f3f4fd,#151729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.15 "Noto Serif KR",serif;letter-spacing:-.02em;margin:0 0 14px}
+h2{font:700 clamp(22px,3vw,28px)/1.3 "Noto Serif KR",serif;letter-spacing:-.01em;margin:0 0 14px}
+.lead{font-size:18px;max-width:62ch;margin:0}
+.lead b{color:var(--blue)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}
+.figs div{font-size:14px;color:var(--mute)}
+.figs strong{display:block;font:700 clamp(30px,4vw,40px)/1.1 "Noto Serif KR",serif;color:var(--ink);white-space:nowrap}
+.figs .w strong{color:var(--warn)}
+.route{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.route li{position:relative;padding:0 10px 0 0}
+.route li::before{content:"";position:absolute;top:13px;left:0;right:0;height:4px;background:var(--blue)}
+.route li:last-child::before{right:auto;width:28px}
+.route .dot{position:relative;width:30px;height:30px;border-radius:50%;background:var(--bg);border:4px solid var(--blue);display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--blue)}
+.route .x .dot{border-color:var(--bad);color:var(--bad)}
+.route .p .dot{border-color:var(--warn);color:var(--warn)}
+.route code{display:block;margin-top:12px;font:500 13px/1.4 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.route span{display:block;font-size:14px;color:var(--mute);margin-top:4px;line-height:1.5}
+@media(max-width:760px){.route{grid-template-columns:1fr;gap:0}.route li{display:grid;grid-template-columns:30px 1fr;column-gap:14px;padding-bottom:18px}.route li::before{top:0;bottom:0;left:13px;right:auto;width:4px;height:auto}.route li:last-child::before{display:none}.route code{margin-top:4px;grid-column:2}.route span{grid-column:2}.route .dot{grid-row:1/3}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.tally{display:grid;grid-template-columns:repeat(auto-fill,minmax(22px,1fr));gap:4px;margin:6px 0 12px}
+.tally i{aspect-ratio:1;border-radius:3px;background:var(--blue)}
+.tally i.w{background:var(--warn)}
+.key{font-size:14px;color:var(--mute);display:flex;gap:16px;flex-wrap:wrap}
+.key b{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:14px}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.warns{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px}
+.warns li{padding:12px 0;border-bottom:1px solid var(--rule)}
+.warns b{display:block}
+.warns span{font-size:15px;color:var(--mute)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.hi{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.lo{background:var(--soft);color:var(--mute)}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.presets div{border:1px solid var(--rule);border-radius:8px;padding:14px}
+.presets div.on{border:2px solid var(--blue);background:var(--soft)}
+.presets b{display:block;font-size:17px}
+.presets span{font-size:14px;color:var(--mute);line-height:1.5;display:block;margin-top:4px}
+.next{counter-reset:n;list-style:none;padding:0;margin:0}
+.next li{counter-increment:n;padding:12px 0 12px 44px;position:relative;border-bottom:1px solid var(--rule)}
+.next li::before{content:counter(n);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:14px}
+</style>
+
+<section class="band"><div class="wrap">
+<h1>Ruflo 설치 완료, 마법사는 프리셋 선택 대기 중</h1>
+<p class="lead">클라우드 컨테이너의 <code>ruflo-starter</code> 폴더에 ruflo <b>v3.81.0</b>을 기본(Default) 설정으로 설치했습니다. 상태 점검(<code>doctor</code>)에서 실패는 없고 경고만 9개입니다. 다시 실행한 <code>init wizard</code>는 첫 질문인 프리셋 선택에서 멈춰 있고, 폴더는 아직 git 저장소가 아닙니다.</p>
+<div class="figs">
+<div><strong>28</strong>통과한 점검</div>
+<div class="w"><strong>9</strong>경고</div>
+<div><strong>0</strong>실패</div>
+<div><strong>v3.81.0</strong>ruflo 최신 버전</div>
+</div>
+<ol class="route" id="route"></ol>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>점검 37개 중 경고 9개는 모두 선택 사항이나 주의 사항</h2>
+<div class="tally" id="tally" aria-label="통과 28, 경고 9"></div>
+<div class="key"><span><b style="background:var(--blue)"></b>통과 28</span><span><b style="background:var(--warn)"></b>경고 9</span><span><b style="background:var(--bad)"></b>실패 0</span></div>
+</div>
+<div>
+<h2>환경 버전은 ruflo 요구 사항을 충족</h2>
+<div class="scroll"><table>
+<thead><tr><th>도구</th><th>버전</th><th>비고</th></tr></thead>
+<tbody>
+<tr><td>Node.js</td><td class="n">v22.23.5</td><td>20 이상 필요</td></tr>
+<tr><td>npm</td><td class="n">10.9.9</td><td></td></tr>
+<tr><td>Claude Code</td><td class="n">2.1.333</td><td></td></tr>
+<tr><td>Git</td><td class="n">2.43.0</td><td>저장소는 아직 없음</td></tr>
+<tr><td>TypeScript</td><td class="n">6.0.2</td><td></td></tr>
+</tbody></table></div>
+<p class="note">모두 클라우드 컨테이너의 버전이며, 사용자 컴퓨터의 버전이 아닙니다.</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>init이 만든 파일과 설정</h2>
+<div class="scroll"><table>
+<thead><tr><th>항목</th><th>위치</th><th>내용</th></tr></thead>
+<tbody>
+<tr><td>프로젝트 안내</td><td><code>CLAUDE.md</code></td><td>스웜 사용법과 설정 안내</td></tr>
+<tr><td>설정·훅</td><td><code>.claude/settings.json</code></td><td>훅 7종 활성화</td></tr>
+<tr><td>스킬·명령·에이전트</td><td><code>.claude/</code></td><td>스킬 22개, 명령 16개, 에이전트 17개</td></tr>
+<tr><td>MCP 서버</td><td><code>.mcp.json</code></td><td>ruflo(claude-flow) MCP 서버</td></tr>
+<tr><td>런타임</td><td><code>.claude-flow/</code></td><td>config.yaml, 데이터, 로그, 세션</td></tr>
+<tr><td>메모리 DB</td><td><code>.swarm/</code></td><td>memory.db, agentdb-memory.db (무결성 정상)</td></tr>
+<tr><td>플러그인</td><td>프로젝트 범위</td><td>ruflo-mods, ruflo-swarm, ruflo-console, ruflo-protector</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>경고 중 먼저 볼 것은 도구 부담과 서명 없는 플러그인</h2>
+<ul class="warns" id="warns"></ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>마법사의 첫 질문: 어떤 프리셋으로 설치할까요?</h2>
+<p style="margin:0 0 16px;max-width:62ch">현재 설치는 Default와 같습니다. 다른 프리셋을 고르면 기존 설정을 덮어씁니다.</p>
+<div class="presets">
+<div class="on"><b>Default</b><span>대부분의 프로젝트에 권장. 현재 설치된 상태.</span></div>
+<div><b>Minimal</b><span>핵심 기능만. 에이전트·스킬·훅이 적고 컨텍스트 부담이 가장 작음.</span></div>
+<div><b>Full</b><span>모든 기능. 도구가 가장 많고 컨텍스트 부담이 가장 큼.</span></div>
+<div><b>Custom</b><span>구성 요소를 하나씩 선택.</span></div>
+</div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap two">
+<div>
+<h2>다음 단계</h2>
+<ol class="next">
+<li>마법사 프리셋을 정합니다. Default를 유지하면 다시 실행할 필요가 없습니다.</li>
+<li><code>git init</code> 후 GitHub 저장소에 push합니다. 컨테이너는 임시라서 세션이 끝나면 파일이 사라집니다.</li>
+<li><code>ruflo-starter</code>에서 새 Claude Code 세션을 시작해야 훅·플러그인·MCP 서버가 로드됩니다.</li>
+</ol>
+</div>
+<div>
+<h2>ruflo가 제안한 첫 프롬프트</h2>
+<p style="margin:0">“Use a ruflo swarm to review this repo: find the riskiest module, write tests for it, and summarise what you changed.”</p>
+<p class="note">백그라운드 작업자: <code>ruflo daemon start</code> · 상태 점검: <code>ruflo doctor</code></p>
+</div>
+</div></section>
+
+<script>
+{
+const steps=[
+{c:"mkdir ruflo-starter",t:"폴더 생성",s:"✓"},
+{c:"ruflo init",t:"마법사 대신 기본 설정으로 설치 (터미널 입력 불가)",s:"✓"},
+{c:"ruflo doctor",t:"28 통과 · 9 경고 · 0 실패",s:"✓"},
+{c:"node / npm / claude --version",t:"v22.23.5 · 10.9.9 · 2.1.333",s:"✓"},
+{c:"git status --short",t:"git 저장소가 아님",s:"✕",k:"x"},
+{c:"ruflo init wizard",t:"프리셋 선택 질문에서 대기",s:"?",k:"p"}];
+document.getElementById("route").innerHTML=steps.map(x=>`<li class="${x.k||""}"><div class="dot">${x.s}</div><code>${x.c}</code><span>${x.t}</span></li>`).join("");
+document.getElementById("tally").innerHTML=Array.from({length:37},(_,i)=>`<i class="${i>=28?"w":""}"></i>`).join("");
+const w=[
+{h:"MCP 도구 400개 (약 79,000 토큰)",d:"매 세션마다 컨텍스트를 크게 차지합니다. Minimal 프리셋이 부담을 줄입니다.",p:1},
+{h:"서명 없는 플러그인 4개",d:"ruflo-swarm·ruflo-console은 셸 명령 실행, 모든 도구 호출, 네트워크 요청이 가능합니다. ruvnet/ruflo를 신뢰할 때만 유지하세요.",p:1},
+{h:"git 저장소 아님",d:"push하지 않으면 컨테이너 종료와 함께 작업이 사라집니다.",p:1},
+{h:"ruflo mods 미시작",d:"새 Claude Code 세션을 시작하면 로드됩니다."},
+{h:"데몬 미실행",d:"필요하면 ruflo daemon start로 시작합니다."},
+{h:"agent-browser CLI 없음",d:"브라우저 MCP 도구를 쓸 때만 필요합니다 (v0.27.0 이상)."},
+{h:"agentic-flow 미설치",d:"선택 사항. 임베딩·라우팅은 대체 방식으로 동작합니다."},
+{h:"저장 데이터 암호화 꺼짐",d:"세션·메모리 저장소는 평문(권한 0600)입니다."},
+{h:"Meta LLM Proxy · Cognitum 로그인 없음",d:"선택 기능이라 기본 사용에는 영향이 없습니다."}];
+document.getElementById("warns").innerHTML=w.map(x=>`<li><b>${x.h}<span class="tag ${x.p?"hi":"lo"}">${x.p?"주의":"선택"}</span></b><span>${x.d}</span></li>`).join("");
+}
+</script>
